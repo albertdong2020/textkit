@@ -1,0 +1,21 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "C:/Documents/AI Agent/阶段一/.venv/Scripts/python.exe",
+            "args": [
+              "C:/Documents/AI Agent/阶段二/gitflow/git_guard.py",
+              "hook"
+            ],
+            "timeout": 10,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  }
+}
