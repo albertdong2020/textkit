@@ -1,0 +1,4 @@
+# 所有文本文件在仓库里一律存 LF；检出时也用 LF（Windows 上不再被 autocrlf 改成 CRLF）
+* text=auto eol=lf
+*.png binary
+*.jpg binary

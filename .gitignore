@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+# Claude Code：--worktree 默认建在这里；本机私有设置不进仓库
+.claude/worktrees/
+.claude/settings.local.json
