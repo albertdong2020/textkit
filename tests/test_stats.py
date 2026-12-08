@@ -11,3 +11,7 @@ def test_median_unsorted_input():
 
 def test_median_even():
     assert median([4, 1, 3, 2]) == 2.5
+
+
+def test_median_issue_4_unsorted_repro():
+    assert median([3, 1, 2]) == 2
