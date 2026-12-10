@@ -12,7 +12,7 @@ def chunk(items: Sequence[T], size: int) -> List[List[T]]:
     if size <= 0:
         raise ValueError("size must be positive")
     result = []
-    for start in range(0, len(items) - size + 1, size):
+    for start in range(0, len(items), size):
         result.append(list(items[start : start + size]))
     return result
 
