@@ -2,6 +2,35 @@
 
 一个小型文本与数据工具库。
 
+## 快速上手
+
+求平均值（`textkit.stats.mean`）：
+
+```
+>>> from textkit.stats import mean
+>>> mean([1, 2, 3, 4])
+2.5
+
+```
+
+去重并保持原有顺序（`textkit.collections_utils.dedupe`）：
+
+```
+>>> from textkit.collections_utils import dedupe
+>>> dedupe([3, 1, 3, 2, 1])
+[3, 1, 2]
+
+```
+
+超长截断并加后缀（`textkit.strings.truncate`）：
+
+```
+>>> from textkit.strings import truncate
+>>> truncate("hello world", 8)
+'hello...'
+
+```
+
 ## 运行测试
 
 ```
