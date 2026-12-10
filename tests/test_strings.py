@@ -9,6 +9,11 @@ def test_slugify_leading_symbols():
     assert slugify("  --Already Clean") == "already-clean"
 
 
+def test_slugify_trailing_symbols():
+    assert slugify("Hello, World!") == "hello-world"
+    assert slugify("Hi!!!") == "hi"
+
+
 def test_word_count_irregular_whitespace():
     assert word_count("one  two\tthree\nfour") == 4
 

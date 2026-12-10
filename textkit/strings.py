@@ -9,7 +9,7 @@ def slugify(text: str) -> str:
     """
     text = text.lower()
     text = re.sub(r"[^a-z0-9]+", "-", text)
-    return text.lstrip("-")
+    return text.strip("-")
 
 
 def word_count(text: str) -> int:
