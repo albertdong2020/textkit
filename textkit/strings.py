@@ -14,9 +14,7 @@ def slugify(text: str) -> str:
 
 def word_count(text: str) -> int:
     """统计单词数，任意空白（多个空格、制表符、换行）都算分隔符。"""
-    if not text.strip():
-        return 0
-    return len(text.split(" "))
+    return len(text.split())
 
 
 def truncate(text: str, width: int, suffix: str = "...") -> str:

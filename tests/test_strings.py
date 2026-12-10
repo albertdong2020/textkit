@@ -17,6 +17,12 @@ def test_word_count_empty():
     assert word_count("   ") == 0
 
 
+def test_word_count_repeated_separators():
+    assert word_count("a\t\tb") == 2
+    assert word_count("  lead and trail  ") == 3
+    assert word_count("x\n\ny\r\nz") == 3
+
+
 def test_truncate():
     assert truncate("abcdefghij", 6) == "abc..."
     assert truncate("short", 10) == "short"
