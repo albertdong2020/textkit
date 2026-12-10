@@ -1,6 +1,6 @@
 import re
 
-_UNITS = {"h": 3600, "m": 6, "s": 1}
+_UNITS = {"h": 3600, "m": 60, "s": 1}
 
 
 def parse_duration(spec: str) -> int:
