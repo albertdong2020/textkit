@@ -1,0 +1,93 @@
+name: Fix Agent
+on:
+  issues:
+    types: [labeled]            # 只有 triage 以上权限的人能打标签：标签 = 维护者点头
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: issue 编号（真模型要求已有 agent-ok 标签）
+        required: true
+      fake:
+        description: 用假模型试接线（$0，不会开 PR）
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  # ① 有 API key，没有写权限。Agent 在 container 里
+  agent:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'agent-ok'
+    concurrency:                # 放在 job 上：打无关标签的那次会被 if 跳过，不来占位
+      group: fix-${{ github.event.issue.number || inputs.issue }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      sha: ${{ steps.fix.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - run: docker build -t aiagent-ci:l2 .github/agent
+      - id: fix
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          CANARY_TOKEN: ${{ secrets.CANARY_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          FAKE: ${{ inputs.fake && '--fake' || '' }}
+        run: python3 .github/agent/ci_fix.py agent --dir "$RUNNER_TEMP/fix_out" $FAKE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: fix
+          path: ${{ runner.temp }}/fix_out/*.json      # tmp/ 里有没脱敏的原始记录，不上传
+
+  # ② 会执行 Agent 写的代码 → 不给 secret，token 只读
+  verify:
+    needs: agent
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: pip install "pytest>=9,<10"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fix
+          path: ${{ runner.temp }}/fix_out
+      - env:
+          SHA: ${{ needs.agent.outputs.sha }}
+        run: python .github/agent/ci_fix.py verify --dir "$RUNNER_TEMP/fix_out" --sha "$SHA"
+
+  # ③ 有写权限 → 没有 API key，不执行 Agent 写的代码
+  publish:
+    needs: [agent, verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: fix
+          path: ${{ runner.temp }}/fix_out
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.agent.outputs.sha }}
+        run: python3 .github/agent/ci_fix.py publish --dir "$RUNNER_TEMP/fix_out" --sha "$SHA"

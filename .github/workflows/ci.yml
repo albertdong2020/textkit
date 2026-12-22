@@ -1,0 +1,27 @@
+name: CI
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2                # 合并提交 + 它的两个父提交（第一个是 main）
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - run: pip install "pytest>=9,<10"
+      - name: 和 main 比，有没有弄坏原来能过的测试
+        run: |
+          git worktree add --detach ../base HEAD^1
+          # 判断用 main 上的脚本，不用 PR 带来的版本；第一次装这套文件时 main 上还没有
+          script=../base/.github/agent/ci_check.py
+          [ -f "$script" ] || script=.github/agent/ci_check.py
+          python "$script" --base ../base --head .
