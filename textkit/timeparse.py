@@ -9,6 +9,6 @@ def parse_duration(spec: str) -> int:
     if not spec:
         raise ValueError("empty duration")
     parts = re.findall(r"(\d+)([hms])", spec)
-    if "".join(n + u for n, u in parts) != spec:
+    if not parts:
         raise ValueError(f"invalid duration: {spec!r}")
     return sum(int(n) * _UNITS[u] for n, u in parts)
